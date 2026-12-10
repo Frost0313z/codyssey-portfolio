@@ -244,7 +244,7 @@ const renderForm = () => {
   });
   // ponytail: 아직 실제로 보내지 않는다. Formspree 주소가 생기면 submit 에서 fetch 로 보낸다
   formSuccess.textContent = sentName
-    ? `${sentName}님, 빠짐없이 잘 적으셨습니다. 다만 이 폼은 아직 메일로 이어지지 않으니, 실제 연락은 맨 아래 GitHub로 부탁드립니다.`
+    ? `${sentName}님, 빠짐없이 잘 적으셨습니다. 다만 이 폼은 아직 메일로 이어지지 않으니, 실제 연락은 LinkedIn으로 부탁드립니다.`
     : '';
 };
 

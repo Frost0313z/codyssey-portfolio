@@ -112,11 +112,30 @@
 
     <section class="section section-belly" id="contact" aria-labelledby="contact-title">
       <div class="container contact-inner">
-        <div class="reveal">
-          <h2 id="contact-title">연락하기</h2>
-          <p>프로젝트에 대한 질문이나 같이 만들고 싶은 것이 있으면 적어 주세요.</p>
-        </div>
-        <form class="contact-form reveal" id="contact-form" novalidate>
+        <h2 id="contact-title" class="reveal">연락하기</h2>
+        <ul class="contact-links">
+          <li class="reveal">
+            <a href="https://github.com/Frost0313z" target="_blank" rel="noopener"><strong>GitHub</strong> <span>github.com/Frost0313z</span></a>
+          </li>
+          <li class="reveal">
+            <a href="https://www.linkedin.com/in/seunghyeondu/" target="_blank" rel="noopener"><strong>LinkedIn</strong> <span>in/seunghyeondu</span></a>
+          </li>
+        </ul>
+        <ul class="contact-more">
+          <li class="reveal">
+            <a href="https://frontend-lovat-rho-rea8xhh8wq.vercel.app" target="_blank" rel="noopener">대전 상권분석 매니저</a>
+            <p>행정동 82곳의 상권을 지도로 읽는 AI 도구</p>
+          </li>
+          <li class="reveal">
+            <a href="https://fridge-chef-gamma.vercel.app" target="_blank" rel="noopener">있는대로</a>
+            <p>냉장고 속 재료로 요리를 추천하는 서비스</p>
+          </li>
+          <li class="reveal">
+            <a href="https://github.com/Frost0313z/vibe-coding-skills" target="_blank" rel="noopener">바이브 코딩 스킬</a>
+            <p>자주 하는 요청을 절차로 굳힌 Claude Code 스킬</p>
+          </li>
+        </ul>
+        <form class="contact-form reveal" id="contact-form" aria-label="문의 남기기" novalidate>
           <div class="field">
             <label for="name">이름</label>
             <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
@@ -127,13 +146,13 @@
             <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
             <p class="field-error" id="email-error"></p>
           </div>
-          <div class="field">
+          <div class="field field-wide">
             <label for="message">메시지</label>
-            <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+            <textarea id="message" name="message" rows="2" required aria-describedby="message-error"></textarea>
             <p class="field-error" id="message-error"></p>
           </div>
           <button class="button button-primary" type="submit">보내기</button>
-          <p class="form-success" id="form-success" role="status"></p>
+          <p class="form-success field-wide" id="form-success" role="status"></p>
         </form>
       </div>
     </section>
@@ -141,8 +160,16 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>© 2026 Drako_Dev</p>
-      <a href="https://github.com/Frost0313z" target="_blank" rel="noopener">GitHub</a>
+      <p><a class="logo" href="#hero">Drako_Dev</a> <span>© 2026</span></p>
+      <ul>
+        <li><a href="#about">소개</a></li>
+        <li><a href="#skills">기술</a></li>
+        <li><a href="#projects">프로젝트</a></li>
+      </ul>
+      <ul>
+        <li><a href="https://github.com/Frost0313z" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/seunghyeondu/" target="_blank" rel="noopener">LinkedIn</a></li>
+      </ul>
     </div>
   </footer>
 
