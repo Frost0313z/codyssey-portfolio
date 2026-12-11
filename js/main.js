@@ -17,6 +17,8 @@ const $ = (selector) => document.querySelector(selector);
 // ---------- 상태 ----------
 const state = {
   theme: document.documentElement.dataset.theme,
+  scene: '',        // 지금 화면 가운데에 있는 장면
+  skill: 'game',    // 기술 목록에서 고른 줄
   menuOpen: false,
   projects: { status: 'loading', repos: [], filter: ALL, rateLimited: false },
   form: { errors: {}, sentName: '' },
@@ -27,19 +29,66 @@ const setState = (changes, render) => {
   render();
 };
 
+// ---------- 점 무대 ----------
+// 움직임 줄이기를 켰거나 WebGL 이 없으면 stage 는 null 이고, HTML 의 <img> 가 그대로 보인다
+const root = document.documentElement;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = reducedMotion ? null : createStage($('#stage'));
+root.classList.toggle('has-stage', Boolean(stage));
+
+const syncInk = () => stage?.setInk(getComputedStyle(root).getPropertyValue('--ink-rgb'));
+
+// ---------- 장면 ----------
+const scenes = [...document.querySelectorAll('[data-scene]')];
+
+const sceneAtCenter = () => {
+  const middle = window.innerHeight / 2;
+  const passed = scenes.filter((scene) => scene.getBoundingClientRect().top <= middle);
+  return (passed.at(-1) ?? scenes[0]).dataset.scene;
+};
+
+const renderScene = () => {
+  const { scene } = state;
+  root.dataset.at = scene; // 연락하기에 닿으면 CSS 가 바탕색을 뒤집는다
+  syncInk();
+  if (scene === 'repos') stage?.dust();
+  else if (scene === 'contact') stage?.blaze($('#hearth'));
+  else stage?.show($(`[data-scene="${scene}"] .slot img.active`) ?? $(`[data-scene="${scene}"] .slot img`));
+};
+
+// ---------- 기술 목록 ----------
+const skillList = $('#skill-list');
+
+const renderSkill = () => {
+  const { skill } = state;
+  skillList.querySelectorAll('[data-skill]').forEach((row) => {
+    row.querySelector('button').setAttribute('aria-pressed', row.dataset.skill === skill);
+  });
+  document.querySelectorAll('#skill-slot img').forEach((image) => {
+    image.classList.toggle('active', image.dataset.skill === skill);
+  });
+  if (state.scene === 'skills') renderScene();
+};
+
+// 마우스를 올리거나, 누르거나, 키보드로 옮겨 가면 그 줄의 그림으로 바뀐다
+['pointerover', 'click', 'focusin'].forEach((type) => {
+  skillList.addEventListener(type, ({ target }) => {
+    const { skill } = target.closest('[data-skill]')?.dataset ?? {};
+    if (skill && skill !== state.skill) setState({ skill }, renderSkill);
+  });
+});
+
 // ---------- 첫 화면: 타자 효과와 불 ----------
-const hero = $('#hero');
 const typed = $('#typed');
 const untyped = $('#untyped');
+const dragon = $('#dragon');
 
 const breatheFire = () => {
-  hero.classList.remove('is-breathing');
-  void hero.offsetWidth; // 크기를 한 번 읽어야 같은 애니메이션이 처음부터 다시 돈다
-  hero.classList.add('is-breathing');
+  if (state.scene === 'hero') stage?.breathe();
 };
 
 const typeLine = () => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (reducedMotion) return;
   const line = typed.textContent;
   let count = 0;
   const timer = setInterval(() => {
@@ -52,14 +101,15 @@ const typeLine = () => {
   }, TYPING_MS);
 };
 
-$('#dragon').addEventListener('click', breatheFire);
-$('#flame').addEventListener('animationend', () => hero.classList.remove('is-breathing'));
+dragon.disabled = !stage;
+dragon.addEventListener('click', breatheFire);
 
 // ---------- 다크 모드 ----------
 const themeToggle = $('#theme-toggle');
 
 const renderTheme = () => {
-  document.documentElement.dataset.theme = state.theme;
+  root.dataset.theme = state.theme;
+  syncInk();
   themeToggle.textContent = state.theme === 'dark' ? '낮 모드' : '밤 모드';
 };
 
@@ -108,9 +158,12 @@ const scrollTopButton = $('#scroll-top');
 const renderScroll = () => {
   header.classList.toggle('is-scrolled', window.scrollY >= NAV_SCROLL_Y);
   scrollTopButton.classList.toggle('is-visible', window.scrollY >= TOP_BUTTON_SCROLL_Y);
+  const scene = sceneAtCenter();
+  if (scene !== state.scene) setState({ scene }, renderScene);
 };
 
 window.addEventListener('scroll', renderScroll, { passive: true });
+window.addEventListener('resize', renderScroll);
 scrollTopButton.addEventListener('click', () => window.scrollTo({ top: 0 }));
 
 // ---------- 스크롤 애니메이션 ----------
@@ -272,3 +325,4 @@ renderScroll();
 observeReveal(document.querySelectorAll('.reveal'));
 typeLine();
 loadProjects();
+stage?.prepare(document.querySelectorAll('.slot img'));
