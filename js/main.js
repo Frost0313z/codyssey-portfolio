@@ -139,7 +139,16 @@ const renderMenu = () => {
   menuToggle.setAttribute('aria-label', menuOpen ? '메뉴 닫기' : '메뉴 열기');
 };
 
-menuToggle.addEventListener('click', () => setState({ menuOpen: !state.menuOpen }, renderMenu));
+menuToggle.addEventListener('click', () => {
+  setState({ menuOpen: !state.menuOpen }, renderMenu);
+  if (state.menuOpen) nav.querySelector('a').focus(); // 열면 초점이 첫 메뉴로 간다
+});
+
+// Tab 으로 머리말을 벗어나면 닫는다. 열린 메뉴가 본문의 초점을 가리지 않게 한다
+header.addEventListener('focusout', ({ relatedTarget }) => {
+  if (!state.menuOpen || !relatedTarget || header.contains(relatedTarget)) return;
+  setState({ menuOpen: false }, renderMenu);
+});
 
 document.addEventListener('keydown', ({ key }) => {
   if (key !== 'Escape' || !state.menuOpen) return;
